@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>善良的解剖</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@200;300;400;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Courier+Prime:ital@0;1&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --void: #050507;
+  --paper: #f0ede6;
+  --cold: #e8eef5;
+  --blood: #8b1a1a;
+  --blood-dim: rgba(139,26,26,0.3);
+  --ice: #a8bfd4;
+  --ice-dim: rgba(168,191,212,0.15);
+  --warm: #c8a96e;
+  --warm-dim: rgba(200,169,110,0.12);
+  --mid: #1a1a22;
+  --line: rgba(255,255,255,0.07);
+  --txt-dim: rgba(240,237,230,0.38);
+  --txt-mid: rgba(240,237,230,0.65);
+}
+
+html { scroll-behavior: smooth; }
+body { background: var(--void); color: var(--paper); font-family: 'Noto Serif SC', serif; overflow-x: hidden; }
+
+/* ── NOISE ── */
+body::after {
+  content:''; position:fixed; inset:0; pointer-events:none; z-index:500;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  opacity:0.5;
+}
+
+/* ── PROGRESS ── */
+#bar { position:fixed; top:0; left:0; height:1px; background:var(--blood); width:0; z-index:600; transition:width .08s; }
+
+/* ── CHAPTER NAV ── */
+.chapnav {
+  position: fixed; right: 2rem; top: 50%; transform: translateY(-50%);
+  display: flex; flex-direction: column; gap: 1.2rem; z-index: 400;
+}
+.chapnav a {
+  display: block; width: 5px; height: 5px; border-radius: 50%;
+  background: rgba(255,255,255,0.15); transition: all 0.3s; text-decoration:none;
+}
+.chapnav a.active { background: var(--blood); transform: scale(1.8); }
+.chapnav a:hover { background: var(--paper); }
+
+/* ════════════════════════════════════════
+   ACT I — THE OPENING WOUND
+════════════════════════════════════════ */
+#act1 {
+  height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  position: relative; overflow: hidden;
+}
+
+.wound-bg {
+  position:absolute; inset:0;
+  background: radial-gradient(ellipse 50% 60% at 50% 50%, rgba(139,26,26,0.08) 0%, transparent 70%);
+}
+
+.act1-grid {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 4rem;
+  padding: 2rem;
+  max-width: 1000px;
+  width: 100%;
+}
+
+.act1-left {
+  text-align: right;
+  opacity:0; transform:translateX(-30px);
+  animation: slide-in-left 1.2s cubic-bezier(0.16,1,0.3,1) 0.6s forwards;
+}
+.act1-right {
+  text-align: left;
+  opacity:0; transform:translateX(30px);
+  animation: slide-in-right 1.2s cubic-bezier(0.16,1,0.3,1) 0.8s forwards;
+}
+@keyframes slide-in-left { to { opacity:1; transform:translateX(0); } }
+@keyframes slide-in-right { to { opacity:1; transform:translateX(0); } }
+
+.act1-char {
+  font-size: clamp(7rem, 20vw, 16rem);
+  font-weight: 200;
+  line-height: 0.85;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(240,237,230,0.7);
+  opacity:0; transform:scale(0.9);
+  animation: char-in 1.8s cubic-bezier(0.16,1,0.3,1) 0.3s forwards;
+  user-select: none;
+}
+@keyframes char-in { to { opacity:1; transform:scale(1); } }
+
+.act1-vline {
+  width: 1px; height: 0;
+  background: linear-gradient(to bottom, transparent, var(--blood), transparent);
+  animation: vline-grow 1.5s ease 1s forwards;
+}
+@keyframes vline-grow { to { height: 40vh; } }
+
+.act1-label {
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.3em;
+  color: var(--blood);
+  text-transform: uppercase;
+  margin-bottom: 0.8rem;
+}
+.act1-statement {
+  font-size: clamp(0.9rem, 1.8vw, 1.15rem);
+  line-height: 2;
+  color: var(--txt-mid);
+  font-weight: 300;
+}
+.act1-counter-label {
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.3em;
+  color: var(--ice);
+  text-transform: uppercase;
+  margin-bottom: 0.8rem;
+}
+.act1-counter {
+  font-size: clamp(0.9rem, 1.8vw, 1.15rem);
+  line-height: 2;
+  color: var(--txt-dim);
+  font-weight: 300;
+}
+
+.scroll-hint {
+  position:absolute; bottom:6vh; left:50%; transform:translateX(-50%);
+  font-size:0.62rem; letter-spacing:0.5em; color:rgba(255,255,255,0.15);
+  opacity:0; animation: fade-in 1s ease 2.2s forwards;
+  text-align:center;
+}
+.scroll-hint span {
+  display:block; width:1px; height:32px; margin:0.6rem auto 0;
+  background:linear-gradient(to bottom, rgba(139,26,26,0.5), transparent);
+  animation: pulse-down 2s ease-in-out infinite;
+}
+@keyframes pulse-down {
+  0%,100%{transform:scaleY(1);opacity:.4}
+  50%{transform:scaleY(1.3);opacity:.8}
+}
+@keyframes fade-in { to{opacity:1} }
+
+/* ════════════════════════════════════════
+   SHARED SECTION STYLES
+════════════════════════════════════════ */
+.chapter {
+  max-width: 820px; margin:0 auto; padding: 12rem 2rem;
+}
+.ch-eyebrow {
+  display: flex; align-items: center; gap: 1.2rem;
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.6rem; letter-spacing: 0.5em;
+  text-transform: uppercase; margin-bottom: 4rem;
+}
+.ch-eyebrow .line { flex:1; height:1px; background:var(--line); }
+.ch-eyebrow.red { color: var(--blood); }
+.ch-eyebrow.red .line { background: var(--blood-dim); }
+.ch-eyebrow.ice { color: var(--ice); }
+.ch-eyebrow.ice .line { background: rgba(168,191,212,0.2); }
+.ch-eyebrow.gold { color: var(--warm); }
+.ch-eyebrow.gold .line { background: rgba(200,169,110,0.2); }
+
+/* ════════════════════════════════════════
+   ACT II — THE ANATOMY
+════════════════════════════════════════ */
+#act2 { border-top: 1px solid var(--line); }
+
+.anatomy-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2.2rem, 6vw, 4.5rem);
+  font-weight: 300;
+  line-height: 1.2;
+  margin-bottom: 5rem;
+  color: var(--paper);
+}
+.anatomy-title em { font-style:italic; color: var(--warm); }
+
+.thesis-block {
+  padding: 3rem;
+  border: 1px solid var(--line);
+  background: rgba(255,255,255,0.02);
+  margin-bottom: 3rem;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.4s, background 0.4s;
+}
+.thesis-block:hover {
+  border-color: rgba(200,169,110,0.3);
+  background: rgba(200,169,110,0.03);
+}
+.thesis-block::before {
+  content: attr(data-n);
+  position: absolute; top:-0.5rem; right:1.5rem;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 8rem; font-weight: 300;
+  color: rgba(255,255,255,0.025);
+  line-height:1; pointer-events:none; user-select:none;
+}
+
+.thesis-q {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(1.2rem, 2.5vw, 1.65rem);
+  font-style: italic;
+  color: var(--paper);
+  margin-bottom: 1.5rem;
+  line-height: 1.5;
+}
+.thesis-a {
+  font-size: 0.88rem; line-height: 2.1; color: var(--txt-mid); font-weight:300;
+}
+.thesis-a strong { color: var(--paper); font-weight:400; }
+
+.versus-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 1px;
+  background: var(--line); margin: 4rem 0;
+}
+.versus-cell {
+  padding: 2.5rem; background: var(--void);
+  transition: background 0.3s;
+}
+.versus-cell:hover { background: rgba(255,255,255,0.02); }
+.versus-cell.warm-side { border-top: 2px solid rgba(200,169,110,0.4); }
+.versus-cell.cold-side { border-top: 2px solid rgba(168,191,212,0.4); }
+.vcell-label {
+  font-family:'Courier Prime',monospace; font-size:0.6rem; letter-spacing:.4em;
+  text-transform:uppercase; margin-bottom:1.2rem;
+}
+.warm-side .vcell-label { color: var(--warm); }
+.cold-side .vcell-label { color: var(--ice); }
+.vcell-text { font-size:0.87rem; line-height:2; color:var(--txt-mid); font-weight:300; }
+.vcell-text em { font-style:italic; }
+
+/* ════════════════════════════════════════
+   ACT III — THE DARK SIDE
+════════════════════════════════════════ */
+#act3 {
+  background: var(--mid);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  position: relative;
+  overflow: hidden;
+}
+#act3::before {
+  content:'';position:absolute;inset:0;
+  background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(168,191,212,0.04) 0%, transparent 60%);
+  pointer-events:none;
+}
+
+.dark-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2rem, 5.5vw, 4rem);
+  font-weight: 300; line-height: 1.25;
+  color: var(--cold); margin-bottom: 5rem;
+}
+.dark-title em { font-style:italic; color:var(--ice); }
+
+.dark-card {
+  padding: 3rem 3rem 3rem 4rem;
+  border-left: 2px solid rgba(168,191,212,0.2);
+  margin-bottom: 2.5rem;
+  position: relative;
+  transition: border-color 0.4s;
+}
+.dark-card:hover { border-left-color: rgba(168,191,212,0.6); }
+.dark-card-n {
+  position: absolute; left: -0.5rem; top: 2.8rem;
+  width: 1.8rem; height: 1.8rem; background: var(--mid);
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Courier Prime',monospace; font-size:0.6rem;
+  color:var(--ice); border:1px solid rgba(168,191,212,0.3);
+}
+.dark-card-title {
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(1.1rem,2vw,1.45rem); font-style:italic;
+  color:var(--cold); margin-bottom:1.2rem; line-height:1.4;
+}
+.dark-card-body { font-size:0.87rem; line-height:2.15; color:var(--txt-dim); font-weight:300; }
+.dark-card-body strong { color:var(--cold); font-weight:400; }
+.dark-pullquote {
+  margin-top: 1.5rem; padding: 1.2rem 1.5rem;
+  background: rgba(168,191,212,0.05);
+  border-left: none; border-top: 1px solid rgba(168,191,212,0.15);
+  font-family:'Cormorant Garamond',serif; font-style:italic;
+  font-size:1rem; color:var(--ice); line-height:1.8;
+}
+
+/* ════════════════════════════════════════
+   ACT IV — THE QUESTION
+════════════════════════════════════════ */
+#act4 { position:relative; overflow:hidden; }
+#act4::before {
+  content:''; position:absolute; inset:0;
+  background: radial-gradient(ellipse 70% 50% at 50% 50%,
+    rgba(139,26,26,0.05) 0%, transparent 70%);
+  pointer-events:none;
+}
+
+.question-title {
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(1.8rem,5vw,3.5rem); font-weight:300; line-height:1.3;
+  color:var(--paper); margin-bottom:6rem;
+}
+
+.spectrum-bar {
+  height: 2px; background: linear-gradient(to right, var(--blood), transparent 40%, transparent 60%, var(--ice));
+  margin: 5rem 0 2rem; position:relative;
+}
+.spectrum-labels {
+  display:flex; justify-content:space-between;
+  font-family:'Courier Prime',monospace; font-size:0.6rem; letter-spacing:.3em;
+  color:var(--txt-dim); text-transform:uppercase;
+}
+.spectrum-label-red { color:var(--blood); }
+.spectrum-label-ice { color:var(--ice); }
+
+.paradox-grid {
+  display:grid; grid-template-columns:1fr 1fr 1fr; gap:1.5rem;
+  margin: 5rem 0;
+}
+@media(max-width:640px){ .paradox-grid{ grid-template-columns:1fr; } }
+
+.paradox-item {
+  padding:2rem 1.8rem; border:1px solid var(--line);
+  transition:border-color 0.3s, transform 0.3s;
+  cursor:default;
+}
+.paradox-item:hover {
+  border-color:rgba(255,255,255,0.15);
+  transform:translateY(-4px);
+}
+.paradox-n {
+  font-family:'Courier Prime',monospace; font-size:0.55rem;
+  letter-spacing:.4em; color:var(--blood); margin-bottom:1.2rem;
+}
+.paradox-text { font-size:0.85rem; line-height:1.9; color:var(--txt-mid); }
+.paradox-text strong { color:var(--paper); display:block; margin-bottom:0.5rem; font-size:0.95rem; }
+
+/* ════════════════════════════════════════
+   ACT V — THE VERDICT
+════════════════════════════════════════ */
+#act5 {
+  min-height:100vh; display:flex; align-items:center; justify-content:center;
+  border-top:1px solid var(--line); position:relative; overflow:hidden;
+}
+
+.verdict-bg {
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse 60% 60% at 50% 50%,
+    rgba(200,169,110,0.04) 0%, transparent 70%);
+  pointer-events:none;
+}
+
+.verdict-inner { max-width:700px; padding:2rem; text-align:center; }
+
+.verdict-eyebrow {
+  font-family:'Courier Prime',monospace; font-size:0.6rem; letter-spacing:.6em;
+  color:var(--warm); text-transform:uppercase; margin-bottom:5rem;
+}
+
+.verdict-lines { margin-bottom:6rem; }
+.vl {
+  font-family:'Cormorant Garamond',serif; font-weight:300; line-height:2.2;
+  font-size:clamp(1.1rem,2.5vw,1.6rem); color:var(--txt-mid);
+  opacity:0; transform:translateY(15px);
+  transition: opacity 1s cubic-bezier(.16,1,.3,1), transform 1s cubic-bezier(.16,1,.3,1);
+}
+.vl.visible { opacity:1; transform:translateY(0); }
+.vl em { font-style:italic; color:var(--warm); }
+.vl.accent { color:var(--paper); font-size:clamp(1.3rem,3vw,2rem); }
+
+.final-char {
+  font-size: clamp(6rem,20vw,14rem); font-weight:200;
+  color:transparent; -webkit-text-stroke:1px rgba(200,169,110,0.35);
+  line-height:1; user-select:none; margin-bottom:3rem;
+  opacity:0; transform:scale(1.1);
+  transition:opacity 1.5s ease, transform 1.5s cubic-bezier(.16,1,.3,1);
+}
+.final-char.visible { opacity:1; transform:scale(1); }
+
+.coda {
+  font-family:'Courier Prime',monospace; font-size:0.6rem;
+  letter-spacing:.5em; color:rgba(255,255,255,0.1);
+  opacity:0; transition:opacity 1s ease 0.5s;
+}
+.coda.visible { opacity:1; }
+
+/* ════════════════════════════════════════
+   REVEAL SYSTEM
+════════════════════════════════════════ */
+.reveal { opacity:0; transform:translateY(28px); transition:opacity 0.9s cubic-bezier(.16,1,.3,1), transform 0.9s cubic-bezier(.16,1,.3,1); }
+.reveal.visible { opacity:1; transform:translateY(0); }
+.rd1{transition-delay:.08s}.rd2{transition-delay:.18s}.rd3{transition-delay:.28s}
+.rd4{transition-delay:.38s}.rd5{transition-delay:.5s}.rd6{transition-delay:.62s}
+
+/* ════════════════════════════════════════
+   MOBILE
+════════════════════════════════════════ */
+@media(max-width:640px){
+  .act1-grid{ grid-template-columns:1fr; text-align:center; gap:2rem; }
+  .act1-vline{ display:none; }
+  .act1-left,.act1-right{ text-align:center; }
+  .chapnav{ display:none; }
+  .versus-grid{ grid-template-columns:1fr; }
+  .chapter{ padding:8rem 1.4rem; }
+}
+</style>
+</head>
+<body>
+
+<div id="bar"></div>
+
+<!-- Chapter nav -->
+<nav class="chapnav" aria-label="章节导航">
+  <a href="#act1" data-ch="0" title="序·刃口"></a>
+  <a href="#act2" data-ch="1" title="解剖"></a>
+  <a href="#act3" data-ch="2" title="反面"></a>
+  <a href="#act4" data-ch="3" title="悖论"></a>
+  <a href="#act5" data-ch="4" title="判决"></a>
+</nav>
+
+<!-- ═══════════════════════════════════════
+     ACT I · 刃口
+════════════════════════════════════════ -->
+<section id="act1">
+  <div class="wound-bg"></div>
+  <div class="act1-grid">
+    <div class="act1-left">
+      <div class="act1-label">命题</div>
+      <p class="act1-statement">
+        善良是人类<br>最原始的冲动之一。<br>
+        它先于语言，<br>先于道德，<br>先于法律。
+      </p>
+    </div>
+    <div>
+      <div class="act1-char">善</div>
+      <div class="act1-vline"></div>
+    </div>
+    <div class="act1-right">
+      <div class="act1-counter-label">反命题</div>
+      <p class="act1-counter">
+        但它也可以是<br>最精巧的控制，<br>最隐蔽的权力，<br>最温柔的囚笼。
+      </p>
+    </div>
+  </div>
+  <div class="scroll-hint">解剖开始<span></span></div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     ACT II · 解剖
+════════════════════════════════════════ -->
+<section id="act2">
+  <div class="chapter">
+    <div class="ch-eyebrow gold reveal">
+      <span class="line"></span>第一层<span class="line"></span>
+    </div>
+
+    <h2 class="anatomy-title reveal rd1">
+      善良到底是什么？<br>
+      <em>它的真正结构</em>
+    </h2>
+
+    <div class="thesis-block reveal rd2" data-n="I">
+      <p class="thesis-q">"善良是本能，还是选择？"</p>
+      <p class="thesis-a">
+        研究发现，18个月大的婴儿看到有人掉落物品，会自发去帮忙捡起——没有人教过他们这样做。
+        这说明<strong>利他冲动先于社会化</strong>。<br><br>
+        但同一个孩子长大后，可能在人群里看着有人晕倒却走开。<br>
+        本能没有消失，只是被<strong>社会计算</strong>覆盖了：
+        别人会去帮的、这不关我的事、我会不会被讹……<br><br>
+        所以善良是本能，但<strong>行动出来的善良，永远是选择</strong>。
+      </p>
+    </div>
+
+    <div class="thesis-block reveal rd3" data-n="II">
+      <p class="thesis-q">"善意的神经科学：它在大脑的哪里？"</p>
+      <p class="thesis-a">
+        帮助他人时，大脑的<strong>伏隔核</strong>（奖励回路）激活——和吃到美食、获得金钱时的区域相同。
+        慈善捐款可以激活与金钱奖励<strong>相同强度</strong>的愉悦感。<br><br>
+        这意味着什么？善良<strong>对施予者本身有生理回报</strong>。<br>
+        这让"纯粹无私的善良是否存在"这个问题变得极为复杂：
+        如果你因为帮助他人而感到快乐，这究竟是无私，还是一种<strong>更高级的自私</strong>？
+      </p>
+    </div>
+
+    <div class="versus-grid reveal rd4">
+      <div class="versus-cell warm-side">
+        <div class="vcell-label">善意的生物学起源</div>
+        <p class="vcell-text">
+          人类是超级合作者。我们的生存从来不靠个体力量，而靠群体协作。
+          善意帮助群体存活，所以<em>善意被自然选择保留了下来</em>。
+          它不是道德上的成就，而是进化的馈赠。
+        </p>
+      </div>
+      <div class="versus-cell cold-side">
+        <div class="vcell-label">这让善良变得更高尚，还是更廉价？</div>
+        <p class="vcell-text">
+          如果善良是基因编程，那它与道德选择有何不同？
+          一个狗会救落水的主人——我们叫它忠诚，不叫它美德。
+          <em>只有当善良有代价时，它才开始接近真正的道德。</em>
+        </p>
+      </div>
+    </div>
+
+    <div class="thesis-block reveal rd5" data-n="III">
+      <p class="thesis-q">"最本质的善良是什么样的？"</p>
+      <p class="thesis-a">
+        哲学家列维纳斯说：真正的伦理，始于你看见另一张<strong>脸</strong>——
+        不是抽象的"他人"，而是一个具体的、脆弱的存在，他的眼睛在问你：<em>你会杀我吗？</em><br><br>
+        你回答"不会"的那一刻，善良诞生了。<br><br>
+        所以最本质的善良，不是行动，是<strong>一个承诺</strong>：
+        我承认你的存在，我不会把你当工具。<br>
+        这比帮你捡书包更深，也更难。
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     ACT III · 反面
+════════════════════════════════════════ -->
+<section id="act3">
+  <div class="chapter">
+    <div class="ch-eyebrow ice reveal">
+      <span class="line"></span>第二层 · 黑暗面<span class="line"></span>
+    </div>
+
+    <h2 class="dark-title reveal rd1">
+      善良的反面<br>
+      <em>不是邪恶</em>
+    </h2>
+
+    <div class="dark-card reveal rd2">
+      <div class="dark-card-n">01</div>
+      <h3 class="dark-card-title">冷漠：看见了，但没有选择</h3>
+      <p class="dark-card-body">
+        1964年，纽约，Kitty Genovese在38个邻居的窗下被刺杀，历时35分钟。没有人报警。<br>
+        这不是邪恶。没有人希望她死。这是<strong>冷漠</strong>——一种拒绝参与的姿态。<br><br>
+        心理学将此命名为"旁观者效应"：围观人数越多，每个人的责任感越低。
+        善良需要你打破这个数学，把"有人会去做"变成"我去做"。<br>
+        <strong>冷漠是放弃了选择的人的默认设置。</strong>
+      </p>
+      <p class="dark-pullquote">
+        "世界上最大的恶，不是邪恶之人做了什么，<br>而是善良之人什么都没有做。"<br>
+        <small style="font-size:.75rem;color:var(--ice);opacity:.6;">— 常被误引，但意思是对的</small>
+      </p>
+    </div>
+
+    <div class="dark-card reveal rd3">
+      <div class="dark-card-n">02</div>
+      <h3 class="dark-card-title">表演性善良：我需要你知道我有多好</h3>
+      <p class="dark-card-body">
+        社交媒体时代，一种新物种出现了：<strong>表演性善良者</strong>。<br>
+        他们捐款后晒收据，帮助弱势群体时架起摄像机，转发悲剧时附上五百字的自我感动。<br><br>
+        这不是善良，这是善良的<strong>消费化</strong>。
+        它的核心不是"对方获得了什么"，而是"我获得了什么关注和认可"。<br><br>
+        更残忍的是：这种行为会<strong>稀释真正的善意</strong>，让接受帮助变成一种羞辱。
+        被拍下的乞丐，被"感动了"的贫困孩子——他们的尊严被消费了。
+      </p>
+      <p class="dark-pullquote">
+        真正的善良不需要见证者。<br>
+        如果你需要别人看见，那个"善"字后面藏着一个更大的"我"。
+      </p>
+    </div>
+
+    <div class="dark-card reveal rd4">
+      <div class="dark-card-n">03</div>
+      <h3 class="dark-card-title">以善之名的控制：温柔的囚笼</h3>
+      <p class="dark-card-body">
+        "我这样做都是为了你好。"<br>
+        这句话是人类历史上伤害最多人的句子之一。<br><br>
+        父母用它剥夺孩子的选择权；
+        伴侣用它实施情感控制；
+        政府用它限制公民的自由；
+        传教士用它消灭原住民文化。<br><br>
+        当"善良"与<strong>权力不对等</strong>结合，它会变成最难反抗的暴力——
+        因为反抗的人会被指责为"不感恩""不知好歹"。
+        <br><br><strong>善良必须尊重对方的自主性，否则它只是控制欲的文明外衣。</strong>
+      </p>
+    </div>
+
+    <div class="dark-card reveal rd5">
+      <div class="dark-card-n">04</div>
+      <h3 class="dark-card-title">善良的燃尽：好人的代价</h3>
+      <p class="dark-card-body">
+        善良的人往往会被系统性地消耗。<br>
+        在职场：老实人接受最多任务；在家庭：情感劳动由最体贴的人承担；
+        在关系里：越好说话的人越容易被视为理所当然。<br><br>
+        这制造了一个残忍的悖论：<strong>善良会吸引剥削，而剥削会磨损善良</strong>。<br>
+        许多曾经非常善良的人，在某个时间点之后变得冷漠、设防、精于计算——
+        不是因为他们变坏了，而是他们在保护自己仅剩的善意不被耗尽。<br><br>
+        一个社会如果让善良者付出过高代价，最终只剩不善良的人。
+      </p>
+      <p class="dark-pullquote">
+        你有没有想过：<br>
+        那些现在不再善良的人，<br>曾经比任何人都善良？
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     ACT IV · 悖论
+════════════════════════════════════════ -->
+<section id="act4">
+  <div class="chapter">
+    <div class="ch-eyebrow red reveal">
+      <span class="line"></span>第三层 · 无解之题<span class="line"></span>
+    </div>
+
+    <h2 class="question-title reveal rd1">
+      如果善良有代价，<br>它还是善良吗？
+    </h2>
+
+    <div class="paradox-grid">
+      <div class="paradox-item reveal rd1">
+        <div class="paradox-n">悖论 · 01</div>
+        <p class="paradox-text">
+          <strong>诚实的善意 vs 有益的谎言</strong>
+          告诉绝症患者实情是善良，还是说"你会好的"是善良？
+          有时候真相会杀人，谎言会救命。善良必须选边站。
+        </p>
+      </div>
+      <div class="paradox-item reveal rd2">
+        <div class="paradox-n">悖论 · 02</div>
+        <p class="paradox-text">
+          <strong>个体的善 vs 整体的恶</strong>
+          一个刽子手爱他的家人，对朋友慷慨，从不虐待动物。
+          他只是在执行一个不公正的系统。他是善良的人吗？
+        </p>
+      </div>
+      <div class="paradox-item reveal rd3">
+        <div class="paradox-n">悖论 · 03</div>
+        <p class="paradox-text">
+          <strong>即时善良 vs 长远善良</strong>
+          给乞丐钱会帮助他今天，但可能固化他明天的处境。
+          拒绝给他钱，逼他改变，可能是更深的善意——也可能只是冷漠的借口。
+        </p>
+      </div>
+      <div class="paradox-item reveal rd4">
+        <div class="paradox-n">悖论 · 04</div>
+        <p class="paradox-text">
+          <strong>善良与公正的冲突</strong>
+          原谅一个伤害过你的人，是善良还是纵容？
+          惩罚他，是公正还是报复？
+          当善良意味着让施害者逃脱后果，善良变成了谁的特权？
+        </p>
+      </div>
+      <div class="paradox-item reveal rd5">
+        <div class="paradox-n">悖论 · 05</div>
+        <p class="paradox-text">
+          <strong>有条件的善良</strong>
+          "我对待陌生人很好，但我是个糟糕的伴侣。"
+          对最亲近的人最刻薄的人，是否拥有真正的善良？
+          还是他们只是在表演给陌生人看？
+        </p>
+      </div>
+      <div class="paradox-item reveal rd6">
+        <div class="paradox-n">悖论 · 06</div>
+        <p class="paradox-text">
+          <strong>善良是天性还是教育</strong>
+          一个在暴力中长大的孩子，后来选择了善良——
+          他比一个从小被爱包围的人更善良吗？
+          如果是，那善良是对抗命运，还是命运的恩赐？
+        </p>
+      </div>
+    </div>
+
+    <div class="spectrum-bar reveal"></div>
+    <div class="spectrum-labels reveal">
+      <span class="spectrum-label-red">善意会造成伤害</span>
+      <span>模糊地带</span>
+      <span class="spectrum-label-ice">伤害也可以是善意</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════
+     ACT V · 判决
+════════════════════════════════════════ -->
+<section id="act5">
+  <div class="verdict-bg"></div>
+  <div class="verdict-inner">
+    <p class="verdict-eyebrow">最终·这是我们知道的</p>
+
+    <div class="verdict-lines">
+      <p class="vl rd1">善良不是性格，是<em>实践</em>。</p>
+      <p class="vl rd2">它会被磨损，会被滥用，会被误解。</p>
+      <p class="vl rd3">它的反面不是邪恶，</p>
+      <p class="vl accent rd4">而是<em>放弃了选择。</em></p>
+      <p class="vl rd5" style="margin-top:3rem;">最难的善良，不是帮助陌生人，</p>
+      <p class="vl rd6">而是在被伤害之后，</p>
+      <p class="vl accent" style="transition-delay:.75s">仍然选择<em>不变成那个伤害你的人。</em></p>
+    </div>
+
+    <div class="final-char">善</div>
+    <p class="coda">ANATOMY OF KINDNESS · 善良的解剖 · 2026</p>
+  </div>
+</section>
+
+<script>
+// ── PROGRESS BAR ──
+const bar = document.getElementById('bar');
+window.addEventListener('scroll', () => {
+  bar.style.width = (window.scrollY / (document.body.scrollHeight - window.innerHeight) * 100) + '%';
+});
+
+// ── CHAPTER NAV ──
+const sections = ['act1','act2','act3','act4','act5'];
+const navLinks = document.querySelectorAll('.chapnav a');
+const io2 = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const idx = sections.indexOf(e.target.id);
+      navLinks.forEach((l,i) => l.classList.toggle('active', i === idx));
+    }
+  });
+}, { threshold: 0.4 });
+sections.forEach(id => {
+  const el = document.getElementById(id);
+  if (el) io2.observe(el);
+});
+
+// ── SCROLL REVEAL ──
+const allReveals = document.querySelectorAll('.reveal, .vl, .final-char, .coda');
+const io3 = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) e.target.classList.add('visible');
+  });
+}, { threshold: 0.1 });
+allReveals.forEach(el => io3.observe(el));
+
+// ── VERDICT STAGGER ──
+document.querySelectorAll('.vl').forEach((el, i) => {
+  el.style.transitionDelay = (0.05 + i * 0.15) + 's';
+});
+</script>
+</body>
+</html>
